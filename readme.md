@@ -1,6 +1,6 @@
 # MusiCat
 
-MusiCat is a server application for companies to manage stock music and stock sound effects. It scans a music folder, stores metadata, tags and licenses in a database and provides a web interface for searching, previewing, tagging and downloading tracks.
+MusiCat is a server application for content creators, YouTubers, video producers and small production teams to manage stock music and stock sound effects. It scans a music folder, stores metadata, tags and licenses in a database and provides a web interface for searching, previewing, tagging and downloading tracks.
 
 ![Logo](banner.png)
 
@@ -356,57 +356,84 @@ The administrator defined in `config.php` signs in with `ADMIN\_PASSWORD`; this 
 
 ## 5. How it all fits together
 
-### Track view
+# MusiCat
 
-The track page (`view.php`) is the center of the application. It shows:
+MusiCat is a server application for companies to manage stock music and stock sound effects. It scans a music folder, stores metadata, tags and licenses in a database and provides a web interface for searching, previewing, tagging and downloading tracks.
 
-* A player with previous and next buttons, a position slider, rating stars, and Edit and Download buttons depending on your role.
-* Technical and ID3 details (composer, album, year, BPM, key, format, file and folder).
-* The tags of the track. Clicking a tag opens the track list filtered by that tag.
-* The parent track, the child tracks, the other tracks of the same album, similar tracks, the license and the productions that use the track.
+![MusiCat banner](banner.png)
 
-Previous and next move through the **album** of the current track, ordered by track number. A track without an album has no previous or next entry.
+## Features
 
-Similar tracks are ranked with a match percentage. The tooltip shows how the score is composed, for example tags and BPM.
+- Manage music tracks together with their license information
+- Read metadata from audio files (via the getID3 library)
+- Import used tracks from an editing project via EDL
+- [additional feature, e.g. export of a music list / credits]
 
-### Grouping
+![Track view](view.png)
 
-A track can have one parent. Grouping is used for variants of the same piece, such as loops, short edits or stems.
+## Strengths
 
-* On the **parent** page, all variants are listed as child tracks (missing files are left out).
-* On a **child** page, a link leads back to the parent.
-* Grouping can be done in the track list (select tracks, choose the main track with “Group …”, undo with “Ungroup”) or in bulk with `group.php`.
-* Deleting or ungrouping a parent never deletes its children; they become independent tracks.
+- **Overview:** Keep licenses and productions in one place instead of scattered spreadsheets.
+- **Less manual work:** Import tracks from your edit instead of typing them in by hand.
+- **Proof of licensing:** Show which license applied to which track if questions come up.
+- [additional strength, e.g. self-hostable, open source]
 
-### Licenses
+## Who is it for?
 
-Every track has exactly one license. It is set when the track is scanned (`--license=ID`) and can be changed later by editors (`license\_assign`). Licenses are created and edited by administrators (`license\_manage`).
+MusiCat is built for content creators, YouTubers, video producers and small production teams who regularly use licensed music and want to document license terms properly.
 
-The license decides what users may do with a track:
+## EDL import note
 
-* A notice about the license is shown on the track page.
-* A license can forbid downloads. The Download button is then hidden, except for administrators.
-* The track list can be filtered by license ID, license state (none, valid, expired) and validity.
-* Editors can open the full license on the track page: label, licensor, kind, tier, reference, valid-until date, validity, legal approval, attribution text, restrictions and linked documents.
-* Tracks that are blocked by their license are marked in the list and are shown when “Show blocked” is selected.
+> **Note:** Currently, only EDL import from **DaVinci Resolve** is supported.
 
-Because the license is attached to the track at scan time, create your licenses before the first scan.
+If you use another editing program (e.g. Premiere Pro, Final Cut Pro or Avid), I can extend the import. I just need **templates**: sample EDL files exported from that program. If you'd like to help, please [open an issue](../../issues) or send me a sample file. Make sure it contains no confidential content.
 
-### Productions
+## Contents
 
-A production records where a track was used: title, customer, production date, release date, start and end time of the usage, and a note. The track page lists all productions that use the track and links to the production page, from which you can return to the track. Editors can create and edit productions, administrators can delete them.
+1. [Environment setup](#1-environment-setup)
+2. [Scanning files](#2-scanning-files)
+3. [Grouping tracks with group.php](#3-grouping-tracks-with-groupphp)
+4. [Roles and permissions](#4-roles-and-permissions)
+5. [How it all fits together](#5-how-it-all-fits-together)
+6. [License](#license)
 
-### Overview
+## 1. Environment setup
 
-| Element | Attached to | Created by | Visible on the track page |
+### Requirements
 
-|---|---|---|---|
+* PHP 8.0 or newer with the `pdo_mysql` and `mbstring` extensions
+* MySQL or MariaDB
+* A web server (Apache, nginx or the PHP built-in server for testing)
+* PHP CLI for the console tools (`scan.php`, `group.php`)
+* Your music folder, readable by the PHP user
+* PHP extension `gd` (needed for cover thumbnails; without it, thumbnails are disabled)
 
-| Tags | Track | Scan (style, mood) or editors (all categories) | Chips, linked to the filtered list |
+### Installation
 
-| Parent / children | Track | Track list or `group.php` | Parent link and child table |
+1. Copy the project to your web server. The bundled getID3 library is located in `lib/getid3`.
+2. Create a dedicated database user with rights on the MusiCat database only (do not use `root`):
 
-| License | Track | Scan, then editors | Notice for everyone, details for editors |
+   ```sql
+   CREATE USER 'musicat'@'%' IDENTIFIED BY '<password>';
+   CREATE DATABASE musikverwaltung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   GRANT ALL PRIVILEGES ON musikverwaltung.* TO 'musicat'@'%';
+   ```
 
-| Productions | Track (many) | Editors | “Used in productions” table |
+3. Load the schema:
 
+   ```bash
+   mysql -u musicat -p musikverwaltung < database.sql
+   ```
+
+4. Adjust the central parameters in `config.php`. The database values can also be set as environment variables:
+
+   | Parameter | Description |
+   |---|---|
+   | `DB_HOST` | Database host |
+   | `DB_NAME` | Database name |
+   | `DB_USER` | Database user |
+   | `DB_PASS` | Database password |
+   | `MUSIC_ROOT` | Folder that contains your music and sound effects |
+   | `ADMIN_PASSWORD` | Password of the administrator defined in `db.php` |
+
+5. Open `index.php` in the brow
