@@ -1,5 +1,7 @@
 # MusiCat
 MusiCat is a server application for companies to manage stock music and stock sound effects. It scans a music folder, stores metadata, tags and licenses in a database and provides a web interface for searching, previewing, tagging and downloading tracks.
+![Logo](banner.png)
+
 
 ## License
 MusiCat is licensed under the GNU General Public License v3.0.
