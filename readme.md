@@ -86,7 +86,7 @@ The code has been reviewed and tested by the maintainer.
 
 
 
-> \\*\\*Note:\\*\\* Currently, only EDL import from \\*\\*DaVinci Resolve\\*\\* is supported.
+> **Note:** Currently, only EDL import from **DaVinci Resolve** is supported.
 
 
 
