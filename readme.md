@@ -67,7 +67,7 @@ If you use another editing program (e.g. Premiere Pro, Final Cut Pro or Avid), I
    mysql -u musicat -p musikverwaltung < database.sql
    ```
 
-4. Adjust the central parameters in `config.php`. The database values can also be set as environment variables:
+4. Adjust the central parameters in `db.php`. The database values can also be set as environment variables:
 
    | Parameter | Description |
    |---|---|
