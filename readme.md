@@ -231,7 +231,7 @@ Permissions that are not listed are always denied.
 
 ### Accounts
 
-The administrator defined in `config.php` signs in with `ADMIN_PASSWORD`; this password can only be changed in the configuration. Every user can change their own email address and password on the account page.
+The administrator defined in `db.php` signs in with `ADMIN_PASSWORD`; this password can only be changed in the configuration. Every user can change their own email address and password on the account page.
 
 ## 5. How it all fits together
 
