@@ -61,7 +61,6 @@ define('DOWNLOAD_ADD_HASH', true);
 // Number of hash characters used in the file name (1-64)
 define('DOWNLOAD_HASH_LENGTH', 12);
 
-
 // Cue sheet import (DaVinci Resolve "EDL with audio")
 define('PRODUCTION_IMPORT_FPS', 30);
 define('PRODUCTION_IMPORT_START', '01:00:00:00');

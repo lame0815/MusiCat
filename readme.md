@@ -7,18 +7,24 @@ MusiCat is a server application for content creators, YouTubers, video producers
 ## Features
 
 - Manage music tracks together with their license information
+
 - Read metadata from audio files (via the getID3 library)
+
 - Import used tracks from an editing project via EDL
-- [additional feature, e.g. export of a music list / credits]
+
+- \[additional feature, e.g. export of a music list / credits\]
 
 ![Track view](view.png)
 
 ## Strengths
 
 - **Overview:** Keep licenses and productions in one place instead of scattered spreadsheets.
+
 - **Less manual work:** Import tracks from your edit instead of typing them in by hand.
+
 - **Proof of licensing:** Show which license applied to which track if questions come up.
-- [additional strength, e.g. self-hostable, open source]
+
+- \[additional strength, e.g. self-hostable, open source\]
 
 ## Who is it for?
 
@@ -28,55 +34,67 @@ MusiCat is built for content creators, YouTubers, video producers and small prod
 
 > **Note:** Currently, only EDL import from **DaVinci Resolve** is supported.
 
-If you use another editing program (e.g. Premiere Pro, Final Cut Pro or Avid), I can extend the import. I just need **templates**: sample EDL files exported from that program. If you'd like to help, please [open an issue](../../issues) or send me a sample file. Make sure it contains no confidential content.
+If you use another editing program (e.g. Premiere Pro, Final Cut Pro or Avid), I can extend the import. I just need **templates**: sample EDL files exported from that program. If you'd like to help, please [open an issue](file:///C:/xampp/issues) or send me a sample file. Make sure it contains no confidential content.
 
 ## Contents
 
 1. [Environment setup](#1-environment-setup)
+
 2. [Scanning files](#2-scanning-files)
+
 3. [Grouping tracks with group.php](#3-grouping-tracks-with-groupphp)
+
 4. [Roles and permissions](#4-roles-and-permissions)
+
 5. [How it all fits together](#5-how-it-all-fits-together)
+
 6. [License](#license)
 
 ## 1. Environment setup
 
 ### Requirements
 
-* PHP 8.0 or newer with the `pdo_mysql` and `mbstring` extensions
-* MySQL or MariaDB
-* A web server (Apache, nginx or the PHP built-in server for testing)
-* PHP CLI for the console tools (`scan.php`, `group.php`)
-* Your music folder, readable by the PHP user
-* PHP extension `gd` (needed for cover thumbnails; without it, thumbnails are disabled)
+- PHP 8.0 or newer with the `pdo_mysql` and `mbstring` extensions
+
+- MySQL or MariaDB
+
+- A web server (Apache, nginx or the PHP built-in server for testing)
+
+- PHP CLI for the console tools (`scan.php`, `group.php`)
+
+- Your music folder, readable by the PHP user
+
+- PHP extension `gd` (needed for cover thumbnails; without it, thumbnails are disabled)
 
 ### Installation
 
 1. Copy the project to your web server. The bundled getID3 library is located in `lib/getid3`.
+
 2. Create a dedicated database user with rights on the MusiCat database only (do not use `root`):
 
-   ```sql
-   CREATE USER 'musicat'@'%' IDENTIFIED BY '<password>';
-   CREATE DATABASE musikverwaltung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   GRANT ALL PRIVILEGES ON musikverwaltung.* TO 'musicat'@'%';
-   ```
+```
+CREATE USER 'musicat'@'%' IDENTIFIED BY '<password>';
+CREATE DATABASE musikverwaltung CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON musikverwaltung.* TO 'musicat'@'%';
+```
 
 3. Load the schema:
 
-   ```bash
-   mysql -u musicat -p musikverwaltung < database.sql
-   ```
+```
+mysql -u musicat -p musikverwaltung < database.sql
+```
 
 4. Adjust the central parameters in `db.php`. The database values can also be set as environment variables:
 
-   | Parameter | Description |
-   |---|---|
-   | `DB_HOST` | Database host |
-   | `DB_NAME` | Database name |
-   | `DB_USER` | Database user |
-   | `DB_PASS` | Database password |
-   | `MUSIC_ROOT` | Folder that contains your music and sound effects |
-   | `ADMIN_PASSWORD` | Password of the administrator defined in `db.php` |
+| Parameter | Description |
+| - | - |
+| `DB_HOST` | Database host |
+| `DB_NAME` | Database name |
+| `DB_USER` | Database user |
+| `DB_PASS` | Database password |
+| `MUSIC_ROOT` | Folder that contains your music and sound effects |
+| `ADMIN_PASSWORD` | Password of the administrator defined in `db.php` |
+
 
 5. Open `index.php` in the browser. If the database is not reachable or the schema is missing, you are redirected to `setup.php`. It shows the current status and a step-by-step guide. It does not change anything.
 
@@ -86,16 +104,14 @@ If you use another editing program (e.g. Premiere Pro, Final Cut Pro or Avid), I
 
 Every new track receives the license you pass to the scanner. Create the licenses in the license management **before** the first scan, and note the ID of the license that applies to the folder you are scanning. A license ID that does not exist aborts the scan. Existing tracks keep their license.
 
-### Web interface or console
+### Console
 
-The web interface offers “Scan library” (administrators only) for small changes. Large collections must be scanned with the CLI client: it has no web server time limit and runs without a browser session.
-
-```bash
+```
 php scan.php [path] --license=ID [options]
 ```
 
 | Option | Description |
-|---|---|
+| - | - |
 | `path` or `--path=PATH` | Subfolder to scan, relative to `MUSIC_ROOT` (or absolute inside it). Without it, the whole library is scanned |
 | `--license=ID` | License assigned to new tracks (required) |
 | `--typ=music\|sfx\|unknown` | Type for new tracks (default: `music`) |
@@ -108,9 +124,10 @@ php scan.php [path] --license=ID [options]
 | `--no-thumbs` | Do not create covers and thumbnails |
 | `--help` | Show the options |
 
+
 Examples:
 
-```bash
+```
 # Scan a subfolder of sound effects with license 3, test first
 php scan.php "sfx/Impacts" --license=3 --typ=sfx --dry-run
 php scan.php "sfx/Impacts" --license=3 --typ=sfx
@@ -134,6 +151,7 @@ The scanner reads the metadata embedded in each file with getID3 and creates tag
 **Mood tags** are searched in this order:
 
 1. The ID3 frame `TMOO`, custom text frames and any field named `mood`, `moods` or `stimmung`. Values are split at `;`, `,`, `/` and `|`.
+
 2. If none is found, the comment field is used as a fallback. It is accepted as a mood list when it starts with a prefix such as `Mood:`, `Moods:` or `Stimmung:`. Without a prefix, the comment is only accepted if it looks like a plain list: no URL, no sentence punctuation (`. ! ?`), no line breaks, at most 12 entries, each at most 40 characters.
 
 Example comment that is detected as moods: `Mood: calm, epic, warm`.
@@ -142,15 +160,18 @@ Tag names are case-sensitive. A tag that does not exist yet is created in its ca
 
 **Other fields** read from the file:
 
-* Title (fallback: file name), composer (artist or composer), album, album artist, subtitle, publisher, encoded by, year and track number
-* BPM and musical key (BPM is only accepted between 1 and 399)
-* Duration, sample rate, bit depth and channels
+- Title (fallback: file name), composer (artist or composer), album, album artist, subtitle, publisher, encoded by, year and track number
+
+- BPM and musical key (BPM is only accepted between 1 and 399)
+
+- Duration, sample rate, bit depth and channels
 
 ### Covers
 
 Unless `--no-thumbs` is set, the scanner creates one small JPEG thumbnail per track:
 
 1. The cover embedded in the file is used first (front cover preferred).
+
 2. If there is none, the scanner looks for an image in the same folder named `cover`, `folder`, `front`, `albumart` or `album` with the extension `.jpg`, `.jpeg` or `.png`.
 
 The image is scaled down to at most 300 px and compressed until it is no larger than 32 KB. Only JPEG and PNG sources are accepted, and sources above 5 MB are skipped. Thumbnails are named after the file content, so files with identical content share one thumbnail and existing thumbnails are never recreated. Tracks without an image show a placeholder. The final statistics list new, existing, skipped and invalid thumbnails.
@@ -163,7 +184,7 @@ With `--retag`, known files are read again. Only empty fields are filled, so man
 
 `group.php` links a main file with its variants (for example a loop, a stinger or a stem) via `parentId`. Variants are then shown under the main track.
 
-```bash
+```
 php group.php groups.csv [--dry-run] [--force]
 ```
 
@@ -171,7 +192,7 @@ php group.php groups.csv [--dry-run] [--force]
 
 A CSV file with the separator `;`. The first row is a header and is skipped. Each following row contains two columns, both as paths relative to `MUSIC_ROOT`:
 
-```csv
+```
 main;child
 Music/Theme/Theme_Full.mp3;Music/Theme/Theme_Loop_120bpm.mp3
 Music/Theme/Theme_Full.mp3;Music/Theme/Theme_Short.mp3
@@ -181,17 +202,23 @@ The file may be UTF-8 or Windows-1252. Tracks are found by their path hash or re
 
 ### Options
 
-* `--dry-run` shows what would change and discards all changes.
-* `--force` overwrites a child that already has a different parent. Without it, such rows are reported as conflicts.
+- `--dry-run` shows what would change and discards all changes.
+
+- `--force` overwrites a child that already has a different parent. Without it, such rows are reported as conflicts.
 
 ### Implicit functions
 
-* Cycles are detected and skipped. A track cannot become a child of its own descendant.
-* A row where main and child are identical is skipped.
-* A child that already has the requested parent is counted as already correct.
-* A file name containing `loop` sets `is_loopable` for that track.
-* A file name containing a number followed by `bpm` (for example `120 bpm`) sets the BPM, if the value lies between `GROUP_BPM_MIN` and `GROUP_BPM_MAX` (20–400).
-* The whole run is one transaction. A summary lists assigned, overwritten, missing, conflicting and invalid rows.
+- Cycles are detected and skipped. A track cannot become a child of its own descendant.
+
+- A row where main and child are identical is skipped.
+
+- A child that already has the requested parent is counted as already correct.
+
+- A file name containing `loop` sets `is_loopable` for that track.
+
+- A file name containing a number followed by `bpm` (for example `120 bpm`) sets the BPM, if the value lies between `GROUP_BPM_MIN` and `GROUP_BPM_MAX` (20–400).
+
+- The whole run is one transaction. A summary lists assigned, overwritten, missing, conflicting and invalid rows.
 
 > The input CSV can be generated by an AI from a list of file names.
 
@@ -200,15 +227,16 @@ The file may be UTF-8 or Windows-1252. Tracks are found by their path hash or re
 MusiCat has three roles. Each role includes all permissions of the roles below it.
 
 | Role | Level | Description |
-|---|---|---|
+| - | - | - |
 | User | 1 | Browse, listen, download and rate |
 | Editor | 2 | Everything a user can do, plus editing, tagging, grouping and license assignment |
 | Administrator | 3 | Everything an editor can do, plus scanning, cleanup, user and license management |
 
+
 ### Permissions per role
 
 | Permission | Lowest role | What it allows |
-|---|---|---|
+| - | - | - |
 | `view` | User | Open the track list and track pages |
 | `stream` | User | Play previews |
 | `download` | User | Download tracks (a license can block downloads) |
@@ -227,6 +255,7 @@ MusiCat has three roles. Each role includes all permissions of the roles below i
 | `production_delete` | Administrator | Delete productions |
 | `export_permission` | Administrator | Export the track list as CSV |
 
+
 Permissions that are not listed are always denied.
 
 ### Accounts
@@ -239,10 +268,13 @@ The administrator defined in `db.php` signs in with `ADMIN_PASSWORD`; this passw
 
 The track page (`view.php`) is the center of the application. It shows:
 
-* A player with previous and next buttons, a position slider, rating stars, and Edit and Download buttons depending on your role.
-* Technical and ID3 details (composer, album, year, BPM, key, format, file and folder).
-* The tags of the track. Clicking a tag opens the track list filtered by that tag.
-* The parent track, the child tracks, the other tracks of the same album, similar tracks, the license and the productions that use the track.
+- A player with previous and next buttons, a position slider, rating stars, and Edit and Download buttons depending on your role.
+
+- Technical and ID3 details (composer, album, year, BPM, key, format, file and folder).
+
+- The tags of the track. Clicking a tag opens the track list filtered by that tag.
+
+- The parent track, the child tracks, the other tracks of the same album, similar tracks, the license and the productions that use the track.
 
 Previous and next move through the **album** of the current track, ordered by track number. A track without an album has no previous or next entry.
 
@@ -252,10 +284,13 @@ Similar tracks are ranked with a match percentage. The tooltip shows how the sco
 
 A track can have one parent. Grouping is used for variants of the same piece, such as loops, short edits or stems.
 
-* On the **parent** page, all variants are listed as child tracks (missing files are left out).
-* On a **child** page, a link leads back to the parent.
-* Grouping can be done in the track list (select tracks, choose the main track with “Group …”, undo with “Ungroup”) or in bulk with `group.php`.
-* Deleting or ungrouping a parent never deletes its children; they become independent tracks.
+- On the **parent** page, all variants are listed as child tracks (missing files are left out).
+
+- On a **child** page, a link leads back to the parent.
+
+- Grouping can be done in the track list (select tracks, choose the main track with “Group …”, undo with “Ungroup”) or in bulk with `group.php`.
+
+- Deleting or ungrouping a parent never deletes its children; they become independent tracks.
 
 ### Licenses
 
@@ -263,11 +298,15 @@ Every track has exactly one license. It is set when the track is scanned (`--lic
 
 The license decides what users may do with a track:
 
-* A notice about the license is shown on the track page.
-* A license can forbid downloads. The Download button is then hidden, except for administrators.
-* The track list can be filtered by license ID, license state (none, valid, expired) and validity.
-* Editors can open the full license on the track page: label, licensor, kind, tier, reference, valid-until date, validity, legal approval, attribution text, restrictions and linked documents.
-* Tracks that are blocked by their license are marked in the list and are shown when “Show blocked” is selected.
+- A notice about the license is shown on the track page.
+
+- A license can forbid downloads. The Download button is then hidden, except for administrators.
+
+- The track list can be filtered by license ID, license state (none, valid, expired) and validity.
+
+- Editors can open the full license on the track page: label, licensor, kind, tier, reference, valid-until date, validity, legal approval, attribution text, restrictions and linked documents.
+
+- Tracks that are blocked by their license are marked in the list and are shown when “Show blocked” is selected.
 
 Because the license is attached to the track at scan time, create your licenses before the first scan.
 
@@ -278,16 +317,16 @@ A production records where a track was used: title, customer, production date, r
 ### Overview
 
 | Element | Attached to | Created by | Visible on the track page |
-|---|---|---|---|
+| - | - | - | - |
 | Tags | Track | Scan (style, mood) or editors (all categories) | Chips, linked to the filtered list |
 | Parent / children | Track | Track list or `group.php` | Parent link and child table |
 | License | Track | Scan, then editors | Notice for everyone, details for editors |
 | Productions | Track (many) | Editors | “Used in productions” table |
 
+
 ## License
 
-MusiCat is licensed under the GNU General Public License v3.0.
-See the [LICENSE](LICENSE) file for the full text.
+MusiCat is licensed under the GNU General Public License v3.0. See the [LICENSE](file:///C:/xampp/htdocs/musikverwaltung/LICENSE) file for the full text.
 
 ## Third-party software
 
@@ -295,5 +334,5 @@ This project includes [getID3()](https://github.com/JamesHeinrich/getID3) by Jam
 
 ## AI disclosure
 
-Parts of MusiCat were developed with the assistance of Perplexity (AI).
-The code has been reviewed and tested by the maintainer.
+Parts of MusiCat were developed with the assistance of Perplexity (AI). The code has been reviewed and tested by the maintainer.
+
