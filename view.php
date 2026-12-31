@@ -29,6 +29,7 @@ $m        = $view['main'];
 $parent   = $view['parent'];
 $children = $view['children'];
 $album    = $view['album'];
+$playerVersion = (int)@filemtime(__DIR__ . '/player.js');
 $tags     = $view['tags'];
 $missing  = ((int)$m['missing'] === 1);
 $cover    = thumbUrl($m['content_hash'] ?? null) ?? 'nocover.png';
@@ -283,6 +284,7 @@ require __DIR__ . '/head.php';
 <div id="toast"></div>
 
 <script type="application/json" id="view-config"><?= $jsConfig ?></script>
+<script src="player.js?v=<?= $playerVersion ?>" defer></script>
 <script src="view.js?v=<?= $jsVersion ?>" defer></script>
 </body>
 </html>

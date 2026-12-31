@@ -37,6 +37,7 @@ $canEdit     = auth_can('edit');
 $canTag      = auth_can('tag');
 $canLicAdmin = auth_can('license_manage');
 $colCount    = $canEdit ? 11 : 10;
+$playerVersion = (int)@filemtime(__DIR__ . '/player.js');
 
 $jsConfig = json_encode(
     ['csrf' => $csrf, 'tags' => $view['tagsJs']],
@@ -300,6 +301,7 @@ require __DIR__ . '/head.php';
 <div id="toast"></div>
 
 <script type="application/json" id="index-config"><?= $jsConfig ?></script>
+<script src="./player.js?v=<?= $playerVersion ?>" defer></script>
 <script src="./index.js?v=<?= $jsVersion ?>" defer></script>
 </body>
 </html>
