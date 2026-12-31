@@ -12,4 +12,6 @@ const ADMIN_EMAIL    = 'admin@localhost';
 /* set the root path to your music files here! */
 const MUSIC_ROOT = '/mnt/music';
 
+date_default_timezone_set('Europe/Berlin');
+
 ?>
